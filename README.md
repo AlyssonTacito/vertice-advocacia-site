@@ -162,12 +162,12 @@ Recomenda-se substituí-las por fotografias próprias do escritório. Arquivos d
 ## 7. Deploy
 
 ### Opção A — Vercel (recomendado)
-1. `npm i @astrojs/vercel` e troque em `astro.config.mjs`:
-   ```js
-   import vercel from '@astrojs/vercel';
-   adapter: vercel(),
-   ```
-2. Importe o repositório na Vercel, defina as variáveis de ambiente e publique. HTTPS é automático.
+O projeto detecta a Vercel automaticamente (variável `VERCEL`) e usa o adaptador `@astrojs/vercel`;
+fora dela, usa o servidor Node. Não é preciso alterar nada no código.
+1. Importe o repositório na Vercel (Framework Preset: **Astro**, comandos padrão).
+2. Em *Settings → Environment Variables*, defina `SITE_URL` (domínio final) e as variáveis do formulário.
+   Sem `SITE_URL`, o site usa o domínio `*.vercel.app` do projeto.
+3. Faça um novo deploy após alterar variáveis. HTTPS é automático.
 
 ### Opção B — Servidor Node / VPS
 ```bash
