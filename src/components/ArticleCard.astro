@@ -1,0 +1,24 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/format';
+interface Props { post: CollectionEntry<'artigos'>; delay?: number }
+const { post, delay = 0 } = Astro.props;
+const d = post.data;
+---
+<article class="article-card" data-reveal style={`--reveal-delay:${delay}ms`} data-category={d.category} data-search={`${d.title} ${d.excerpt} ${d.category} ${d.tags.join(' ')}`.toLowerCase()}>
+  <div class="article-card__media">
+    <Image src={d.cover} alt={d.coverAlt} widths={[400, 700, 1000]} sizes="(min-width:1100px) 33vw, (min-width:760px) 50vw, 100vw" layout="none" />
+    {d.demo && <span class="demo-badge">Conteúdo demonstrativo</span>}
+  </div>
+  <div class="article-card__meta">
+    <span class="article-card__cat">{d.category}</span>
+    <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+  </div>
+  <h3 class="article-card__title"><a href={`/conteudos/${post.id}`}>{d.title}</a></h3>
+  <p class="article-card__excerpt">{d.excerpt}</p>
+  <div class="article-card__foot">
+    <span>{d.author}</span>
+    <span class="link-arrow" aria-hidden="true"><span>Ler artigo</span></span>
+  </div>
+</article>

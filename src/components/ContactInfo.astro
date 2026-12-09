@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+import { site, whatsappUrl } from '../config/site';
+const c = site.contact;
+const a = c.address;
+---
+<ul class="info-list">
+  <li class="info-item">
+    <Icon name="pin" />
+    <div><p class="info-item__label">Endereço</p><address style="font-style:normal">{a.street}<br />{a.district} — {a.city}/{a.state} · CEP {a.zip}</address></div>
+  </li>
+  <li class="info-item">
+    <Icon name="phone" />
+    <div><p class="info-item__label">Telefone</p><a href={`tel:${c.phoneHref}`}>{c.phoneDisplay}</a></div>
+  </li>
+  <li class="info-item">
+    <Icon name="whatsapp" />
+    <div><p class="info-item__label">WhatsApp</p><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">{c.whatsappDisplay}<span class="sr-only"> (abre em nova aba)</span></a></div>
+  </li>
+  <li class="info-item">
+    <Icon name="clock" />
+    <div><p class="info-item__label">Horário de atendimento</p>{c.hours.map((h) => <p>{h.days}: {h.time}</p>)}</div>
+  </li>
+</ul>

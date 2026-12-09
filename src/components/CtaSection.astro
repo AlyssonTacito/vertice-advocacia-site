@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import VertexArt from './VertexArt.astro';
+import { whatsappUrl } from '../config/site';
+import bg from '../assets/images/fachada-vidro.jpg';
+---
+<section class="cta" aria-labelledby="cta-title">
+  <div class="cta__media"><Image src={bg} alt="" widths={[800, 1400, 2000]} sizes="100vw" layout="none" /></div>
+  <div class="cta__frame" aria-hidden="true"></div>
+  <VertexArt class="cta__vertex float-slow" />
+  <div class="container cta__inner">
+    <span class="eyebrow on-dark" data-reveal>Contato institucional</span>
+    <h2 class="cta__title" id="cta-title" data-reveal style="--reveal-delay:80ms">Seu próximo passo começa com uma <em class="italic-accent">orientação jurídica</em> responsável.</h2>
+    <p class="cta__text" data-reveal style="--reveal-delay:160ms">Entre em contato com nossa equipe para obter informações sobre nossa atuação profissional.</p>
+    <div data-reveal style="--reveal-delay:240ms; display:flex; flex-wrap:wrap; gap:1rem">
+      <a class="btn btn--primary" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">Fale com nosso escritório <Icon name="arrow" /></a>
+      <a class="btn btn--ghost-light" href="/contato">Outras formas de contato</a>
+    </div>
+  </div>
+</section>

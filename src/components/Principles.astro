@@ -1,0 +1,31 @@
+---
+/**
+ * Diferenciais — lista editorial numerada com painéis expansíveis.
+ * Padrão adaptado do componente "Editorial service list" (21st.dev),
+ * reescrito em Astro + JS nativo, com aria-expanded/aria-controls.
+ */
+import Icon from './Icon.astro';
+
+const items = [
+  { icon: 'compass', title: 'Visão estratégica', text: 'Cada situação é analisada em seu contexto, considerando riscos, alternativas e consequências, para que as decisões sejam tomadas com informação e planejamento.' },
+  { icon: 'person', title: 'Atendimento personalizado', text: 'Buscamos compreender as particularidades de cada cliente, com escuta atenta, comunicação clara e acompanhamento próximo em todas as etapas.' },
+  { icon: 'shield', title: 'Ética e transparência', text: 'Nossa atuação observa o Código de Ética e Disciplina da OAB, com informações honestas sobre caminhos possíveis, prazos e etapas de cada demanda.' },
+  { icon: 'diamond', title: 'Excelência técnica', text: 'Estudo contínuo, atualização legislativa e jurisprudencial e rigor na elaboração de cada documento e manifestação.' },
+];
+---
+<div class="principles">
+  {items.map((it, i) => (
+    <div class="principle" data-reveal style={`--reveal-delay:${i * 70}ms`}>
+      <h3>
+        <button class="principle__btn" type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`principle-${i}`} id={`principle-btn-${i}`} data-accordion-btn>
+          <span class="principle__num">{String(i + 1).padStart(2, '0')}</span>
+          <span class="principle__title"><Icon name={it.icon} />{it.title}</span>
+          <span class="principle__toggle" aria-hidden="true"><Icon name="plus" /></span>
+        </button>
+      </h3>
+      <div class="principle__panel" id={`principle-${i}`} role="region" aria-labelledby={`principle-btn-${i}`} data-open={i === 0 ? 'true' : 'false'}>
+        <div><p>{it.text}</p></div>
+      </div>
+    </div>
+  ))}
+</div>

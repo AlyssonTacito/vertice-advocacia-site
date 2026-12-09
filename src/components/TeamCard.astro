@@ -1,0 +1,31 @@
+---
+import { Image } from 'astro:assets';
+import type { Lawyer } from '../config/team';
+interface Props { lawyer: Lawyer; delay?: number; detailed?: boolean }
+const { lawyer, delay = 0, detailed = true } = Astro.props;
+---
+<article class="team-card" data-reveal style={`--reveal-delay:${delay}ms`}>
+  <div class="team-card__photo">
+    {lawyer.photo ? (
+      <Image src={lawyer.photo} alt={lawyer.photoAlt ?? `Fotografia de ${lawyer.name}`} widths={[400, 700]} sizes="(min-width:1100px) 33vw, (min-width:680px) 50vw, 100vw" layout="none" />
+    ) : (
+      <div class="team-card__placeholder" role="img" aria-label="Espaço reservado para a fotografia profissional">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="3" width="40" height="1.2" fill="currentColor"/><polygon points="4,9 6.8,9 24,43.2 24,47" fill="currentColor"/><polygon points="44,9 36.6,9 24,34.4 24,47" fill="currentColor"/></svg>
+        <span>Fotografia profissional</span>
+      </div>
+    )}
+    {lawyer.demo && <span class="team-card__tag">Perfil demonstrativo</span>}
+  </div>
+  <div>
+    <p class="team-card__role">{lawyer.role}</p>
+    <h3 class="team-card__name">{lawyer.name}</h3>
+    <p class="team-card__oab">{lawyer.oab}</p>
+  </div>
+  {detailed && (
+    <dl class="team-card__meta">
+      <div><dt>Formação acadêmica</dt><dd>{lawyer.education.join(' · ')}</dd></div>
+      <div><dt>Áreas de atuação</dt><dd>{lawyer.areas.join(' · ')}</dd></div>
+      <div><dt>Apresentação</dt><dd class="team-card__bio">{lawyer.bio}</dd></div>
+    </dl>
+  )}
+</article>

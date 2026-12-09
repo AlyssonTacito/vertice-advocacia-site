@@ -1,0 +1,13 @@
+---
+/** Elemento geométrico decorativo derivado do símbolo (linhas arquitetônicas). */
+interface Props { class?: string }
+const { class: className = '' } = Astro.props;
+---
+<svg class={className} viewBox="0 0 600 600" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true" focusable="false">
+  <line x1="40" y1="60" x2="560" y2="60" />
+  <path d="M60 120 L300 580 L540 120" />
+  <path d="M140 120 L300 430 L460 120" />
+  <line x1="300" y1="0" x2="300" y2="600" stroke-dasharray="2 8" />
+  <path d="M0 300 H600" stroke-dasharray="2 8" />
+  <path d="M300 580 m-36 0 a36 36 0 1 0 72 0 a36 36 0 1 0 -72 0" />
+</svg>

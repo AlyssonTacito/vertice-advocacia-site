@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import AreaCard from '../../components/AreaCard.astro';
+import Icon from '../../components/Icon.astro';
+import CtaSection from '../../components/CtaSection.astro';
+import { areas } from '../../config/areas';
+import { legalDisclaimer } from '../../config/site';
+import { breadcrumbSchema } from '../../lib/schema';
+import heroImg from '../../assets/images/vidro-curvo.jpg';
+
+const crumbs = [{ name: 'Início', href: '/' }, { name: 'Áreas de Atuação', href: '/areas-de-atuacao' }];
+---
+<BaseLayout
+  title="Áreas de Atuação"
+  description="Direito Civil, Trabalhista, Empresarial, de Família e Imobiliário: conheça as áreas de atuação do escritório."
+  image={heroImg}
+  jsonLd={[breadcrumbSchema(Astro.site!, crumbs)]}
+>
+  <PageHero eyebrow="Áreas de Atuação" title="Atuação jurídica estratégica em diferentes áreas." image={heroImg} crumbs={crumbs}
+    text="Conhecimento especializado para atender demandas pessoais, profissionais e empresariais." />
+
+  <section class="section section--dark">
+    <div class="container">
+      <div class="areas-grid">{areas.map((a, i) => <AreaCard area={a} delay={i * 70} wide={i < 2} />)}</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Visão geral</span>
+        <h2 class="h2 section-head__title" data-reveal>Temas atendidos em cada área.</h2>
+      </div>
+      <div class="principles">
+        {areas.map((a) => (
+          <div class="principle" data-reveal>
+            <a href={`/areas-de-atuacao/${a.slug}`} class="principle__btn" style="text-decoration:none">
+              <span class="principle__num">{a.number}</span>
+              <span class="principle__title"><Icon name={a.icon} />{a.title}</span>
+              <span class="principle__toggle" aria-hidden="true"><Icon name="arrow" /></span>
+            </a>
+            <p style="padding: 0 0 1.75rem 5rem; max-width: 52rem; color: var(--c-text-muted)">{a.topics.join(' · ')}.</p>
+          </div>
+        ))}
+      </div>
+      <div class="notice mt-5" data-reveal><Icon name="alert" /><p>{legalDisclaimer}</p></div>
+    </div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>

@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import TeamCard from '../components/TeamCard.astro';
+import Icon from '../components/Icon.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { team } from '../config/team';
+import { site } from '../config/site';
+import { breadcrumbSchema, lawyersSchema } from '../lib/schema';
+import heroImg from '../assets/images/fachada-minimal.jpg';
+
+const crumbs = [{ name: 'Início', href: '/' }, { name: 'Nossa Equipe', href: '/equipe' }];
+---
+<BaseLayout
+  title="Nossa Equipe"
+  description={`Conheça os profissionais da ${site.name}, com inscrição na OAB, formação acadêmica e áreas de atuação.`}
+  image={heroImg}
+  jsonLd={[breadcrumbSchema(Astro.site!, crumbs), ...lawyersSchema(Astro.site!, team)]}
+>
+  <PageHero eyebrow="Nossa Equipe" title="Profissionais comprometidos com a excelência jurídica." image={heroImg} crumbs={crumbs}
+    text="Conheça os advogados que integram o escritório, suas inscrições na OAB, formação e áreas de atuação." />
+
+  <section class="section">
+    <div class="container">
+      {site.showDemoNotices && (
+        <div class="notice" style="margin-bottom: var(--sp-6)" data-reveal>
+          <Icon name="alert" />
+          <p><strong>Perfis demonstrativos.</strong> Os nomes, apresentações e fotografias abaixo são fictícios e ilustram apenas o layout. Serão substituídos pelos dados reais e verificáveis de cada profissional (nome, inscrição na OAB e seccional, formação e apresentação).</p>
+        </div>
+      )}
+      <div class="team-grid">{team.map((l, i) => <TeamCard lawyer={l} delay={i * 80} />)}</div>
+      <p class="text-muted mt-5" style="font-size:.9rem" data-reveal>A regularidade da inscrição de qualquer advogado pode ser consultada no Cadastro Nacional dos Advogados, mantido pelo Conselho Federal da OAB.</p>
+    </div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>

@@ -1,0 +1,177 @@
+---
+import Icon from './Icon.astro';
+import { SUBJECTS, LIMITS } from '../lib/validation';
+---
+<form class="form" action="/api/contato" method="post" novalidate data-contact-form>
+  <div class="notice" style="font-size:.86rem">
+    <Icon name="lock" />
+    <p>Por segurança, <strong>não inclua</strong> informações sigilosas, números de processos, documentos ou detalhes sensíveis do seu caso. Utilize este canal apenas para um primeiro contato institucional.</p>
+  </div>
+
+  <div class="form__status" role="status" aria-live="polite" tabindex="-1" data-form-status></div>
+
+  <div class="form__row form__row--2">
+    <div class="field">
+      <label for="cf-name">Nome completo<span class="req" aria-hidden="true">*</span></label>
+      <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength={LIMITS.name} aria-describedby="cf-name-err" />
+      <p class="field__error" id="cf-name-err" data-error-for="name"></p>
+    </div>
+    <div class="field">
+      <label for="cf-email">E-mail<span class="req" aria-hidden="true">*</span></label>
+      <input id="cf-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength={LIMITS.email} aria-describedby="cf-email-err" />
+      <p class="field__error" id="cf-email-err" data-error-for="email"></p>
+    </div>
+  </div>
+
+  <div class="form__row form__row--2">
+    <div class="field">
+      <label for="cf-phone">Telefone <span class="text-muted" style="text-transform:none; letter-spacing:0; font-weight:400">(opcional)</span></label>
+      <input id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength={LIMITS.phone} placeholder="(00) 00000-0000" aria-describedby="cf-phone-err" />
+      <p class="field__error" id="cf-phone-err" data-error-for="phone"></p>
+    </div>
+    <div class="field">
+      <label for="cf-subject">Assunto<span class="req" aria-hidden="true">*</span></label>
+      <select id="cf-subject" name="subject" required aria-describedby="cf-subject-err">
+        <option value="">Selecione</option>
+        {SUBJECTS.map((s) => <option value={s}>{s}</option>)}
+      </select>
+      <p class="field__error" id="cf-subject-err" data-error-for="subject"></p>
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="cf-message">Mensagem<span class="req" aria-hidden="true">*</span></label>
+    <textarea id="cf-message" name="message" required maxlength={LIMITS.message} aria-describedby="cf-message-hint cf-message-err"></textarea>
+    <p class="field__hint" id="cf-message-hint">Descreva brevemente o assunto, sem dados sigilosos. <span data-counter>0</span>/{LIMITS.message} caracteres.</p>
+    <p class="field__error" id="cf-message-err" data-error-for="message"></p>
+  </div>
+
+  <!-- Antispam: campo-armadilha invisível + tempo mínimo de preenchimento -->
+  <div class="hp-field" aria-hidden="true">
+    <label for="cf-website">Não preencha este campo</label>
+    <input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+  </div>
+  <input type="hidden" name="_t" value="" data-form-time />
+
+  <div class="field">
+    <label class="checkbox" for="cf-consent" style="text-transform:none; letter-spacing:0; font-weight:400; font-size:.92rem; color: var(--c-text-muted)">
+      <input id="cf-consent" name="consent" type="checkbox" required aria-describedby="cf-consent-err" />
+      <span>Concordo com o tratamento dos meus dados pessoais para fins de retorno deste contato, conforme a <a href="/politica-de-privacidade" target="_blank">Política de Privacidade</a>.<span class="req" aria-hidden="true" style="color:var(--c-error)">*</span></span>
+    </label>
+    <p class="field__error" id="cf-consent-err" data-error-for="consent"></p>
+  </div>
+
+  <div>
+    <button class="btn btn--dark" type="submit" data-submit>
+      <span data-submit-label>Enviar mensagem</span><Icon name="arrow" />
+    </button>
+    <p class="field__hint" style="margin-top:.75rem">Campos marcados com <span style="color:var(--c-error)">*</span> são obrigatórios.</p>
+  </div>
+</form>
+
+<script>
+  import { validateContact, LIMITS, type FieldErrors } from '../lib/validation';
+  import { whatsappUrl, site } from '../config/site';
+
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  if (form) {
+    const status = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const btn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const label = form.querySelector<HTMLElement>('[data-submit-label]')!;
+    const counter = form.querySelector<HTMLElement>('[data-counter]');
+    const msg = form.querySelector<HTMLTextAreaElement>('#cf-message')!;
+    form.querySelector<HTMLInputElement>('[data-form-time]')!.value = String(Date.now());
+
+    msg.addEventListener('input', () => { if (counter) counter.textContent = String(msg.value.length); });
+
+    const read = () => {
+      const fd = new FormData(form);
+      return {
+        name: fd.get('name'), email: fd.get('email'), phone: fd.get('phone'),
+        subject: fd.get('subject'), message: fd.get('message'), consent: fd.get('consent') === 'on',
+        website: fd.get('website'), _t: fd.get('_t'),
+      };
+    };
+
+    const showErrors = (errors: FieldErrors, only?: string) => {
+      form.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => {
+        const key = el.dataset.errorFor as keyof FieldErrors;
+        if (only && key !== only) return;
+        const input = form.querySelector<HTMLElement>(`[name="${key}"]`);
+        el.textContent = errors[key] ?? '';
+        input?.setAttribute('aria-invalid', errors[key] ? 'true' : 'false');
+      });
+    };
+
+    // Validação ao sair do campo (não a cada tecla)
+    form.querySelectorAll<HTMLElement>('input, select, textarea').forEach((el) => {
+      el.addEventListener('blur', () => {
+        const name = el.getAttribute('name');
+        if (!name || name === 'website') return;
+        if (!(el as HTMLInputElement).value && el.getAttribute('aria-invalid') !== 'true') return;
+        showErrors(validateContact(read()).errors, name);
+      });
+    });
+
+    const focusStatus = () => {
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      status.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      status.focus({ preventScroll: true });
+    };
+
+    const setStatus = (type: 'success' | 'error', html: string) => {
+      status.dataset.type = type;
+      status.innerHTML = html;
+      focusStatus();
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = read();
+      const { errors } = validateContact(payload);
+      showErrors(errors);
+      const keys = Object.keys(errors);
+      if (keys.length) {
+        status.dataset.type = 'error';
+        status.innerHTML = `<div><strong>Revise ${keys.length === 1 ? 'o campo indicado' : `os ${keys.length} campos indicados`}:</strong><ul>${keys.map((k) => `<li><a href="#cf-${k}">${(errors as Record<string, string>)[k]}</a></li>`).join('')}</ul></div>`;
+        focusStatus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.setAttribute('aria-busy', 'true');
+      label.innerHTML = '<span class="spinner" aria-hidden="true"></span> Enviando…';
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        const body = await res.json().catch(() => ({}));
+        if (res.ok && body.ok) {
+          form.reset();
+          if (counter) counter.textContent = '0';
+          form.querySelector<HTMLInputElement>('[data-form-time]')!.value = String(Date.now());
+          setStatus('success', `<span>✓</span><div><strong>Mensagem recebida.</strong> Obrigado pelo contato. Nossa equipe retornará pelos dados informados.</div>`);
+        } else {
+          if (body.errors) showErrors(body.errors);
+          const fallback = `Se preferir, fale conosco pelo <a href="${whatsappUrl()}" target="_blank" rel="noopener noreferrer">WhatsApp</a> ou pelo telefone <a href="tel:${site.contact.phoneHref}">${site.contact.phoneDisplay}</a>.`;
+          setStatus('error', `<div><strong>Não foi possível enviar a mensagem.</strong> ${body.message ?? 'Tente novamente em instantes.'} ${fallback}</div>`);
+        }
+      } catch {
+        setStatus('error', `<div><strong>Falha de conexão.</strong> Verifique sua internet e tente novamente. Se o problema persistir, fale conosco pelo <a href="${whatsappUrl()}" target="_blank" rel="noopener noreferrer">WhatsApp</a>.</div>`);
+      } finally {
+        btn.disabled = false;
+        btn.removeAttribute('aria-busy');
+        label.textContent = 'Enviar mensagem';
+      }
+    });
+
+    void LIMITS;
+  }
+</script>

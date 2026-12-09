@@ -1,0 +1,101 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site, legalDisclaimer } from '../../config/site';
+import { breadcrumbSchema } from '../../lib/schema';
+import heroImg from '../../assets/images/biblioteca.jpg';
+
+const posts = (await getCollection('artigos', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const categories = [...new Set(posts.map((p) => p.data.category))].sort();
+const crumbs = [{ name: 'Início', href: '/' }, { name: 'Conteúdos', href: '/conteudos' }];
+const blogSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: `Conteúdos jurídicos — ${site.name}`,
+  url: new URL('/conteudos', Astro.site).href,
+  publisher: { '@id': new URL('/#organizacao', Astro.site).href },
+};
+---
+<BaseLayout
+  title="Conteúdos Jurídicos"
+  description="Artigos informativos sobre Direito Civil, Trabalhista, Empresarial, de Família e Imobiliário."
+  image={heroImg}
+  jsonLd={[breadcrumbSchema(Astro.site!, crumbs), blogSchema]}
+>
+  <PageHero eyebrow="Conteúdos" title="Conhecimento e informação jurídica." image={heroImg} crumbs={crumbs}
+    text="Artigos de caráter informativo sobre temas jurídicos do cotidiano de pessoas e empresas." />
+
+  <section class="section">
+    <div class="container">
+      <div class="blog-tools" data-blog-tools>
+        <div>
+          <p class="sr-only" id="filtros-label">Filtrar por categoria</p>
+          <ul class="chips" aria-labelledby="filtros-label">
+            <li><button class="chip" type="button" aria-pressed="true" data-filter="">Todos</button></li>
+            {categories.map((c) => <li><button class="chip" type="button" aria-pressed="false" data-filter={c}>{c.replace('Direito ', '')}</button></li>)}
+          </ul>
+        </div>
+        <div class="search-field">
+          <label for="busca" class="sr-only">Pesquisar artigos</label>
+          <Icon name="search" />
+          <input id="busca" type="search" placeholder="Pesquisar artigos" autocomplete="off" data-search />
+        </div>
+      </div>
+      <p class="sr-only" role="status" aria-live="polite" data-results-status></p>
+
+      <div class="articles-grid" data-articles>
+        {posts.map((p, i) => <ArticleCard post={p} delay={i * 60} />)}
+      </div>
+      <div class="empty-state" data-empty hidden>
+        <strong>Nenhum artigo encontrado</strong>
+        Tente outro termo de pesquisa ou selecione outra categoria.
+        <div class="mt-4"><button class="btn btn--outline" type="button" data-clear>Limpar filtros</button></div>
+      </div>
+
+      <div class="notice mt-6"><Icon name="alert" /><p>{legalDisclaimer}</p></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const tools = document.querySelector('[data-blog-tools]');
+  if (tools) {
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const search = document.querySelector<HTMLInputElement>('[data-search]')!;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-articles] > article'));
+    const empty = document.querySelector<HTMLElement>('[data-empty]')!;
+    const statusEl = document.querySelector<HTMLElement>('[data-results-status]')!;
+    const params = new URLSearchParams(location.search);
+    let category = params.get('categoria') ?? '';
+    search.value = params.get('q') ?? '';
+
+    const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    let t: number | undefined;
+
+    const apply = () => {
+      const q = norm(search.value);
+      let visible = 0;
+      cards.forEach((card) => {
+        const ok = (!category || card.dataset.category === category) && (!q || norm(card.dataset.search || '').includes(q));
+        card.hidden = !ok;
+        if (ok) { visible++; card.classList.add('is-visible'); }
+      });
+      chips.forEach((c) => c.setAttribute('aria-pressed', String((c.dataset.filter ?? '') === category)));
+      empty.hidden = visible > 0;
+      statusEl.textContent = `${visible} ${visible === 1 ? 'artigo encontrado' : 'artigos encontrados'}`;
+      const url = new URL(location.href);
+      category ? url.searchParams.set('categoria', category) : url.searchParams.delete('categoria');
+      q ? url.searchParams.set('q', search.value.trim()) : url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+    };
+
+    chips.forEach((c) => c.addEventListener('click', () => { category = c.dataset.filter ?? ''; apply(); }));
+    search.addEventListener('input', () => { clearTimeout(t); t = window.setTimeout(apply, 150); });
+    document.querySelector('[data-clear]')?.addEventListener('click', () => { category = ''; search.value = ''; apply(); search.focus(); });
+    if (category || search.value) apply();
+  }
+</script>

@@ -1,0 +1,12 @@
+---
+import Icon from './Icon.astro';
+import { whatsappUrl } from '../config/site';
+---
+<div class="floating">
+  <a class="fab fab--top" href="#conteudo" data-back-to-top aria-label="Voltar ao topo da página">
+    <Icon name="arrowUp" />
+  </a>
+  <a class="fab" href={whatsappUrl()} target="_blank" rel="noopener noreferrer" aria-label="Conversar pelo WhatsApp (abre em nova aba)">
+    <Icon name="whatsapp" />
+  </a>
+</div>

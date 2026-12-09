@@ -1,0 +1,110 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import Principles from '../components/Principles.astro';
+import TeamCard from '../components/TeamCard.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { team } from '../config/team';
+import { site } from '../config/site';
+import { breadcrumbSchema } from '../lib/schema';
+import heroImg from '../assets/images/torres-ceu.jpg';
+import officeImg from '../assets/images/escritorio-reuniao.jpg';
+import facadeImg from '../assets/images/fachada-minimal.jpg';
+
+const crumbs = [{ name: 'Início', href: '/' }, { name: 'O Escritório', href: '/o-escritorio' }];
+const values = [
+  { icon: 'shield', title: 'Ética', text: 'Observância rigorosa do Estatuto da Advocacia e do Código de Ética e Disciplina da OAB.' },
+  { icon: 'diamond', title: 'Responsabilidade', text: 'Seriedade na condução de cada demanda e na comunicação com o cliente.' },
+  { icon: 'compass', title: 'Clareza', text: 'Informações objetivas sobre caminhos possíveis, etapas e riscos envolvidos.' },
+  { icon: 'lock', title: 'Sigilo', text: 'Proteção das informações confiadas ao escritório, como dever profissional.' },
+];
+---
+<BaseLayout
+  title="O Escritório"
+  description={`Conheça a ${site.name}: atuação jurídica pautada pela excelência técnica, ética e atenção às particularidades de cada cliente.`}
+  image={heroImg}
+  jsonLd={[breadcrumbSchema(Astro.site!, crumbs)]}
+>
+  <PageHero eyebrow="O Escritório" title="Conhecimento jurídico aliado à visão estratégica." image={heroImg} crumbs={crumbs}
+    text="Uma atuação jurídica pautada pela excelência técnica, pela ética e pela atenção às particularidades de cada cliente." />
+
+  <section class="section">
+    <div class="container about">
+      <div class="about__media">
+        <div class="about__media-frame" data-reveal="image">
+          <Image src={officeImg} alt="Sala de reuniões contemporânea com paredes de vidro" widths={[480, 800, 1100]} sizes="(min-width:960px) 42vw, 100vw" layout="none" />
+        </div>
+      </div>
+      <div class="about__body">
+        <span class="eyebrow" data-reveal>Apresentação</span>
+        <h2 class="h2" data-reveal>Quem somos</h2>
+        <p data-reveal>A {site.name} nasce com o propósito de oferecer uma atuação jurídica pautada pela excelência técnica, ética e atenção às particularidades de cada cliente.</p>
+        <p data-reveal>Com uma abordagem estratégica e multidisciplinar, buscamos compreender cada situação de maneira individualizada, oferecendo orientação jurídica responsável e soluções alinhadas às necessidades de pessoas físicas e empresas.</p>
+        <p data-reveal>Atuamos nas áreas de Direito Civil, Trabalhista, Empresarial, de Família e Imobiliário, tanto de forma consultiva e preventiva quanto na condução de demandas judiciais e extrajudiciais.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container split">
+      <div class="stack">
+        <span class="eyebrow" data-reveal>Missão</span>
+        <p class="statement" data-reveal>Oferecer orientação jurídica <em>responsável e técnica</em>, com atenção às particularidades de cada cliente.</p>
+      </div>
+      <div class="stack">
+        <span class="eyebrow" data-reveal>Visão</span>
+        <p class="statement" data-reveal>Ser reconhecido pela <em>seriedade</em>, pela ética e pela qualidade da atuação profissional.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--dark">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow" data-reveal>Valores</span>
+        <h2 class="h2 section-head__title" data-reveal>Os fundamentos da nossa atuação.</h2>
+      </div>
+      <div class="values-grid">
+        {values.map((v, i) => (
+          <div class="value" data-reveal style={`--reveal-delay:${i * 70}ms`}>
+            <Icon name={v.icon} />
+            <h3>{v.title}</h3>
+            <p>{v.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack-sm">
+          <span class="eyebrow" data-reveal>Princípios</span>
+          <h2 class="h2 section-head__title" data-reveal>Uma abordagem jurídica orientada por princípios.</h2>
+        </div>
+        <div data-reveal="image" style="aspect-ratio: 16/9; overflow:hidden">
+          <Image src={facadeImg} alt="Fachada minimalista de edifício de vidro em perspectiva" widths={[480, 900]} sizes="(min-width:960px) 40vw, 100vw" layout="none" style="width:100%;height:100%;object-fit:cover" />
+        </div>
+      </div>
+      <Principles />
+    </div>
+  </section>
+
+  <section class="section section--sand">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack-sm">
+          <span class="eyebrow" data-reveal>Equipe</span>
+          <h2 class="h2 section-head__title" data-reveal>Profissionais comprometidos com a excelência jurídica.</h2>
+        </div>
+        <a class="link-arrow" href="/equipe" data-reveal style="justify-self:end"><span>Conheça a equipe</span><Icon name="arrow" /></a>
+      </div>
+      <div class="team-grid">{team.map((l, i) => <TeamCard lawyer={l} delay={i * 80} detailed={false} />)}</div>
+    </div>
+  </section>
+
+  <CtaSection />
+</BaseLayout>

@@ -1,0 +1,55 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, site, legalDisclaimer, whatsappUrl } from '../config/site';
+import { areas } from '../config/areas';
+const year = new Date().getFullYear();
+const a = site.contact.address;
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <Logo variant="full" />
+        <p>Atuação jurídica estratégica, pautada pela ética, responsabilidade e compromisso com os interesses de nossos clientes.</p>
+        <ul class="socials" aria-label="Redes sociais">
+          <li><a href={site.social.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn (abre em nova aba)"><Icon name="linkedin" /></a></li>
+          <li><a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp (abre em nova aba)"><Icon name="whatsapp" /></a></li>
+        </ul>
+      </div>
+
+      <nav class="footer-col" aria-label="Navegação do rodapé">
+        <h2>Navegação</h2>
+        <ul>{nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}</ul>
+      </nav>
+
+      <nav class="footer-col" aria-label="Áreas de atuação">
+        <h2>Áreas de Atuação</h2>
+        <ul>{areas.map((ar) => <li><a href={`/areas-de-atuacao/${ar.slug}`}>{ar.title}</a></li>)}</ul>
+      </nav>
+
+      <div class="footer-col">
+        <h2>Contato</h2>
+        <address>
+          <span>{a.street}<br />{a.district} — {a.city}/{a.state}<br />CEP {a.zip}</span>
+          <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phoneDisplay}</a>
+          {site.contact.hours.map((h) => <span>{h.days}: {h.time}</span>)}
+        </address>
+      </div>
+    </div>
+
+    <div class="footer-disclaimer">
+      <p>{legalDisclaimer}</p>
+      <p>{site.registration.text}</p>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} {site.name}. Todos os direitos reservados.</p>
+      <ul>
+        <li><a href="/politica-de-privacidade">Política de Privacidade</a></li>
+        <li><a href="/sitemap.xml">Mapa do site</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-wordmark" aria-hidden="true">{site.shortName}</div>
+</footer>

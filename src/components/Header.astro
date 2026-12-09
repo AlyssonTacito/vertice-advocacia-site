@@ -1,0 +1,77 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { nav, site, whatsappUrl } from '../config/site';
+import { areas } from '../config/areas';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
+---
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a href="/" class="site-header__brand" aria-label={`${site.name} — página inicial`}>
+      <Logo variant="compact" />
+    </a>
+
+    <nav class="site-header__nav" aria-label="Navegação principal">
+      <ul class="nav-list">
+        {nav.map((item) =>
+          'hasAreasSubmenu' in item ? (
+            <li class="has-submenu" data-submenu>
+              <a class="nav-link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a>
+              <button class="nav-link" type="button" aria-expanded="false" aria-controls="submenu-areas" data-submenu-toggle style="margin-left:-.25rem">
+                <Icon name="chevronDown" />
+                <span class="sr-only">Abrir submenu de Áreas de Atuação</span>
+              </button>
+              <ul class="submenu" id="submenu-areas">
+                {areas.map((a) => (
+                  <li><a href={`/areas-de-atuacao/${a.slug}`}><span>{a.number}</span><span>{a.title}</span></a></li>
+                ))}
+              </ul>
+            </li>
+          ) : (
+            <li><a class="nav-link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+          )
+        )}
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a class="btn btn--ghost-light site-header__cta" href="/contato">Fale conosco</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-open>
+        <span>Menu</span><Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu de navegação" data-mobile-menu inert>
+  <div class="mobile-menu__top">
+    <a href="/" aria-label={`${site.name} — página inicial`}><Logo variant="compact" /></a>
+    <button class="menu-toggle" type="button" data-menu-close>
+      <span>Fechar</span><Icon name="close" />
+    </button>
+  </div>
+  <nav aria-label="Navegação principal (móvel)">
+    <ul class="mobile-menu__list">
+      {nav.map((item, i) => (
+        <li>
+          <a class="mobile-menu__link" href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+            <small>{String(i + 1).padStart(2, '0')}</small>{item.label}
+          </a>
+          {'hasAreasSubmenu' in item && (
+            <ul class="mobile-menu__sub">
+              {areas.map((a) => <li><a href={`/areas-de-atuacao/${a.slug}`}>{a.title}</a></li>)}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="mobile-menu__footer">
+    <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phoneDisplay}</a>
+    <a class="btn btn--primary btn--block" href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
+      Fale com nosso escritório <Icon name="arrow" />
+    </a>
+  </div>
+</div>

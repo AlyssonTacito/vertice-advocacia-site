@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+---
+<BaseLayout title="Página não encontrada" description="A página solicitada não foi encontrada." noindex>
+  <section class="error-page">
+    <div class="stack" style="display:grid; justify-items:center">
+      <span class="eyebrow on-dark" style="color:var(--c-champagne)">Erro 404</span>
+      <p class="display">404</p>
+      <h1 class="h3">Página não encontrada.</h1>
+      <p style="color:var(--c-on-dark-muted); max-width:30rem">O endereço pode ter sido alterado ou não existe mais.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center">
+        <a class="btn btn--primary" href="/">Voltar ao início <Icon name="arrow" /></a>
+        <a class="btn btn--ghost-light" href="/contato">Contato</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

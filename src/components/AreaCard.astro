@@ -1,0 +1,21 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Area } from '../config/areas';
+interface Props { area: Area; delay?: number; wide?: boolean }
+const { area, delay = 0, wide = false } = Astro.props;
+---
+<a class="area-card" href={`/areas-de-atuacao/${area.slug}`} data-reveal style={`--reveal-delay:${delay}ms`}>
+  <div class="area-card__media">
+    <Image src={area.image} alt="" widths={[480, 800, 1200]} sizes={wide ? '(min-width:1100px) 50vw, (min-width:680px) 50vw, 100vw' : '(min-width:1100px) 33vw, (min-width:680px) 50vw, 100vw'} layout="none" />
+  </div>
+  <div class="area-card__top">
+    <span class="area-card__num">{area.number}</span>
+    <span class="area-card__icon"><Icon name={area.icon} /></span>
+  </div>
+  <div class="area-card__body">
+    <h3 class="area-card__title">{area.title}</h3>
+    <p class="area-card__text">{area.summary}</p>
+    <span class="area-card__more">Saiba mais <Icon name="arrow" /></span>
+  </div>
+</a>

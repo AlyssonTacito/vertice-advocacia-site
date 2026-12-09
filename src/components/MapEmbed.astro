@@ -1,0 +1,22 @@
+---
+/**
+ * Google Maps incorporado sem chave de API. Por privacidade (LGPD), o iframe
+ * só é carregado após o clique do usuário — antes disso nenhum dado é
+ * enviado ao Google.
+ */
+import Icon from './Icon.astro';
+import { site } from '../config/site';
+const q = encodeURIComponent(site.contact.mapQuery);
+const src = `https://www.google.com/maps?q=${q}&output=embed`;
+const external = `https://www.google.com/maps/search/?api=1&query=${q}`;
+---
+<div class="map" data-map data-src={src} data-title={`Mapa: localização de ${site.name}`}>
+  <div class="map__placeholder">
+    <Icon name="pin" />
+    <p>O mapa é fornecido pelo Google Maps. Ao carregá-lo, o Google poderá coletar dados de navegação conforme a política de privacidade dele.</p>
+    <div style="display:flex; flex-wrap:wrap; gap:.75rem; justify-content:center">
+      <button class="btn btn--primary" type="button" data-map-load>Carregar mapa</button>
+      <a class="btn btn--ghost-light" href={external} target="_blank" rel="noopener noreferrer">Abrir no Google Maps</a>
+    </div>
+  </div>
+</div>

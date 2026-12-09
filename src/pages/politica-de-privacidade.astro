@@ -1,0 +1,92 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import Icon from '../components/Icon.astro';
+import { site, fullAddress } from '../config/site';
+import { breadcrumbSchema } from '../lib/schema';
+import heroImg from '../assets/images/fachada-minimal.jpg';
+
+const crumbs = [{ name: 'Início', href: '/' }, { name: 'Política de Privacidade', href: '/politica-de-privacidade' }];
+const sections = [
+  ['controlador', 'Quem é o controlador'],
+  ['dados', 'Quais dados coletamos'],
+  ['finalidade', 'Para que utilizamos os dados'],
+  ['base-legal', 'Bases legais'],
+  ['compartilhamento', 'Compartilhamento'],
+  ['armazenamento', 'Armazenamento e segurança'],
+  ['direitos', 'Direitos dos titulares'],
+  ['cookies', 'Cookies e serviços de terceiros'],
+  ['alteracoes', 'Alterações desta política'],
+  ['contato', 'Contato'],
+];
+---
+<BaseLayout title="Política de Privacidade" description={`Como a ${site.name} trata dados pessoais coletados neste site, em conformidade com a LGPD (Lei nº 13.709/2018).`} image={heroImg} jsonLd={[breadcrumbSchema(Astro.site!, crumbs)]}>
+  <PageHero eyebrow="Privacidade" title="Política de Privacidade" image={heroImg} crumbs={crumbs}
+    text="Transparência sobre o tratamento de dados pessoais coletados por meio deste site." />
+
+  <section class="section">
+    <div class="container article-layout">
+      <article class="policy">
+        <div class="notice" style="margin-bottom: var(--sp-5)"><Icon name="alert" /><p><strong>Documento-modelo para revisão jurídica.</strong> Esta política foi estruturada com base na Lei Geral de Proteção de Dados (Lei nº 13.709/2018) e deve ser revisada e adaptada pelo escritório antes da publicação, especialmente quanto aos operadores efetivamente utilizados e aos prazos de retenção.</p></div>
+        <p class="text-muted">Última atualização: [PLACEHOLDER — data da revisão]</p>
+
+        <h2 id="controlador">1. Quem é o controlador</h2>
+        <p>O controlador dos dados pessoais tratados neste site é {site.name}, {site.registration.text}, inscrita no CNPJ sob o nº {site.registration.cnpj}, com endereço em {fullAddress()}.</p>
+
+        <h2 id="dados">2. Quais dados coletamos</h2>
+        <p>Coletamos apenas os dados estritamente necessários para responder ao seu contato:</p>
+        <ul>
+          <li><strong>Formulário de contato:</strong> nome, e-mail, telefone (opcional), assunto e o conteúdo da mensagem.</li>
+          <li><strong>Dados técnicos mínimos:</strong> endereço IP, utilizado temporariamente para prevenção de spam e abuso, sem armazenamento permanente.</li>
+        </ul>
+        <p>Solicitamos que <strong>não sejam enviadas</strong> informações sigilosas, dados sensíveis (art. 5º, II, da LGPD) ou detalhes de processos por meio do formulário público.</p>
+
+        <h2 id="finalidade">3. Para que utilizamos os dados</h2>
+        <ul>
+          <li>Responder a solicitações de informação enviadas pelo titular;</li>
+          <li>Agendar atendimentos, quando solicitado;</li>
+          <li>Proteger o site contra envios automatizados e uso indevido.</li>
+        </ul>
+        <p>Os dados não são utilizados para envio de publicidade, nem comercializados.</p>
+
+        <h2 id="base-legal">4. Bases legais</h2>
+        <p>O tratamento fundamenta-se no consentimento do titular (art. 7º, I, da LGPD), manifestado no envio do formulário, e no legítimo interesse do controlador para a segurança do site (art. 7º, IX), observados os direitos e as liberdades fundamentais do titular.</p>
+
+        <h2 id="compartilhamento">5. Compartilhamento</h2>
+        <p>Os dados poderão ser processados por prestadores de serviço que atuam como operadores, exclusivamente para viabilizar o funcionamento do site e o envio de mensagens (por exemplo, serviços de hospedagem e de envio de e-mail — [PLACEHOLDER: listar os fornecedores efetivamente utilizados]). Não há compartilhamento com terceiros para outras finalidades, salvo por obrigação legal ou determinação de autoridade competente.</p>
+
+        <h2 id="armazenamento">6. Armazenamento e segurança</h2>
+        <p>As mensagens recebidas são encaminhadas à caixa de e-mail institucional do escritório e mantidas pelo tempo necessário para o atendimento da solicitação, [PLACEHOLDER: definir prazo de retenção], sendo eliminadas após esse período, ressalvadas hipóteses legais de conservação. O site utiliza conexão criptografada (HTTPS) e não mantém banco de dados próprio das mensagens.</p>
+
+        <h2 id="direitos">7. Direitos dos titulares</h2>
+        <p>Nos termos do art. 18 da LGPD, o titular pode solicitar, a qualquer momento:</p>
+        <ul>
+          <li>confirmação da existência de tratamento e acesso aos dados;</li>
+          <li>correção de dados incompletos, inexatos ou desatualizados;</li>
+          <li>anonimização, bloqueio ou eliminação de dados desnecessários;</li>
+          <li>portabilidade, nos termos da regulamentação;</li>
+          <li>eliminação dos dados tratados com base no consentimento;</li>
+          <li>informação sobre compartilhamentos;</li>
+          <li>revogação do consentimento.</li>
+        </ul>
+        <p>O titular também pode apresentar reclamação à Autoridade Nacional de Proteção de Dados (ANPD).</p>
+
+        <h2 id="cookies">8. Cookies e serviços de terceiros</h2>
+        <p>Este site não utiliza cookies de publicidade ou de rastreamento. As fontes tipográficas são hospedadas no próprio site. O mapa do Google Maps só é carregado após ação expressa do visitante; a partir desse momento, aplica-se a política de privacidade do Google. Os botões de WhatsApp e LinkedIn direcionam para plataformas de terceiros, regidas por suas próprias políticas.</p>
+
+        <h2 id="alteracoes">9. Alterações desta política</h2>
+        <p>Esta política pode ser atualizada periodicamente. A data da última atualização estará sempre indicada no início do documento.</p>
+
+        <h2 id="contato">10. Contato</h2>
+        <p>Solicitações relacionadas a dados pessoais podem ser enviadas pelo formulário da página de <a href="/contato">Contato</a>, pelo WhatsApp ou pelo telefone <a href={`tel:${site.contact.phoneHref}`}>{site.contact.phoneDisplay}</a>. Encarregado(a) pelo tratamento de dados: [PLACEHOLDER — nome e contato do encarregado].</p>
+      </article>
+
+      <aside class="article-aside" aria-label="Sumário">
+        <div class="aside-block">
+          <h2>Sumário</h2>
+          <ol class="toc">{sections.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}</ol>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

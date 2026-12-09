@@ -1,0 +1,174 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import VertexArt from '../components/VertexArt.astro';
+import AreaCard from '../components/AreaCard.astro';
+import Principles from '../components/Principles.astro';
+import TeamCard from '../components/TeamCard.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import CtaSection from '../components/CtaSection.astro';
+import ContactInfo from '../components/ContactInfo.astro';
+import MapEmbed from '../components/MapEmbed.astro';
+import { areas } from '../config/areas';
+import { team } from '../config/team';
+import { site, legalDisclaimer } from '../config/site';
+import heroImg from '../assets/images/hero-torres.jpg';
+import aboutImg from '../assets/images/escritorio-reuniao.jpg';
+
+const posts = (await getCollection('artigos', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+
+const pillars = [
+  { title: 'Ética e transparência', text: 'Comunicação honesta sobre caminhos, etapas e possibilidades de cada situação.' },
+  { title: 'Excelência técnica', text: 'Estudo aprofundado, atualização constante e rigor em cada manifestação.' },
+  { title: 'Compromisso profissional', text: 'Dedicação responsável aos interesses de cada cliente, do primeiro contato ao encerramento.' },
+];
+---
+<BaseLayout title="Início" description={site.description}>
+  <!-- HERO ------------------------------------------------------------- -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__media">
+      <Image src={heroImg} alt="Edifícios corporativos de vidro vistos de baixo, sob céu nublado" widths={[640, 960, 1280, 1920]} sizes="100vw" quality={68} loading="eager" fetchpriority="high" layout="none" />
+    </div>
+    <div class="hero__grid-lines" aria-hidden="true">
+      <span style="left: 25%; --d: .1s"></span>
+      <span style="left: 50%; --d: .25s"></span>
+      <span style="left: 75%; --d: .4s"></span>
+    </div>
+    <VertexArt class="hero__vertex" />
+
+    <div class="container hero__inner">
+      <span class="eyebrow on-dark" data-hero-fade style="--d:.2s">{site.tagline}</span>
+      <h1 class="hero__title display" id="hero-title">
+        <span class="line"><span>Excelência jurídica.</span></span>
+        <span class="line"><span><em class="italic-accent">Estratégia</em> em cada</span></span>
+        <span class="line"><span>decisão.</span></span>
+      </h1>
+      <p class="hero__text" data-hero-fade style="--d:.6s">Atuação jurídica estratégica, pautada pela ética, responsabilidade e compromisso com os interesses de nossos clientes.</p>
+      <div class="hero__actions" data-hero-fade style="--d:.75s">
+        <a class="btn btn--primary" href="/o-escritorio">Conheça o escritório <Icon name="arrow" /></a>
+        <a class="btn btn--ghost-light" href="/areas-de-atuacao">Áreas de atuação</a>
+      </div>
+    </div>
+
+    <aside class="hero__aside" data-hero-fade style="--d:1s" aria-label="Áreas de atuação">
+      <strong>Cinco áreas de atuação</strong>
+      Civil · Trabalhista · Empresarial · Família · Imobiliário — orientação a pessoas físicas e empresas.
+    </aside>
+    <span class="hero__scroll" aria-hidden="true"></span>
+  </section>
+
+  <!-- SOBRE ------------------------------------------------------------ -->
+  <section class="section" aria-labelledby="sobre-title">
+    <div class="container about">
+      <div class="about__media">
+        <div class="about__media-frame" data-reveal="image">
+          <Image src={aboutImg} alt="Sala de reuniões contemporânea com mesa ampla e grandes janelas de vidro" widths={[480, 800, 1100]} sizes="(min-width:960px) 42vw, 100vw" layout="none" />
+        </div>
+        <p class="about__caption" data-reveal style="--reveal-delay:300ms">“Cada situação merece ser compreendida de maneira individualizada.”</p>
+      </div>
+      <div class="about__body">
+        <span class="eyebrow" data-reveal>O escritório</span>
+        <h2 class="h2" id="sobre-title" data-reveal style="--reveal-delay:60ms">Conhecimento jurídico aliado à <em class="italic-accent">visão estratégica.</em></h2>
+        <p data-reveal style="--reveal-delay:120ms">A {site.name} nasce com o propósito de oferecer uma atuação jurídica pautada pela excelência técnica, ética e atenção às particularidades de cada cliente.</p>
+        <p data-reveal style="--reveal-delay:160ms">Com uma abordagem estratégica e multidisciplinar, buscamos compreender cada situação de maneira individualizada, oferecendo orientação jurídica responsável e soluções alinhadas às necessidades de pessoas físicas e empresas.</p>
+        <ol class="pillars">
+          {pillars.map((p, i) => (
+            <li class="pillar" data-reveal style={`--reveal-delay:${200 + i * 80}ms`}>
+              <span class="pillar__num">{String(i + 1).padStart(2, '0')}</span>
+              <div><h3>{p.title}</h3><p>{p.text}</p></div>
+            </li>
+          ))}
+        </ol>
+        <div data-reveal><a class="link-arrow" href="/o-escritorio"><span>Conheça o escritório</span><Icon name="arrow" /></a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÁREAS ------------------------------------------------------------ -->
+  <section class="section section--dark" aria-labelledby="areas-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack-sm">
+          <span class="eyebrow" data-reveal>Áreas de atuação</span>
+          <h2 class="h2 section-head__title" id="areas-title" data-reveal style="--reveal-delay:60ms">Atuação jurídica estratégica em diferentes áreas.</h2>
+        </div>
+        <p class="lead" data-reveal style="--reveal-delay:120ms">Conhecimento especializado para atender demandas pessoais, profissionais e empresariais.</p>
+      </div>
+      <div class="areas-grid">
+        {areas.map((a, i) => <AreaCard area={a} delay={i * 70} wide={i < 2} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- DIFERENCIAIS ----------------------------------------------------- -->
+  <section class="section" aria-labelledby="dif-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack-sm">
+          <span class="eyebrow" data-reveal>Nossos princípios</span>
+          <h2 class="h2 section-head__title" id="dif-title" data-reveal style="--reveal-delay:60ms">Uma abordagem jurídica orientada por princípios.</h2>
+        </div>
+        <p class="lead" data-reveal style="--reveal-delay:120ms">Valores que orientam a forma como conduzimos cada atendimento e cada demanda.</p>
+      </div>
+      <Principles />
+    </div>
+  </section>
+
+  <!-- EQUIPE ----------------------------------------------------------- -->
+  <section class="section section--sand" aria-labelledby="equipe-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack-sm">
+          <span class="eyebrow" data-reveal>Nossa equipe</span>
+          <h2 class="h2 section-head__title" id="equipe-title" data-reveal style="--reveal-delay:60ms">Profissionais comprometidos com a excelência jurídica.</h2>
+        </div>
+        <div class="stack-sm" data-reveal style="--reveal-delay:120ms">
+          {site.showDemoNotices && (
+            <div class="notice"><Icon name="alert" /><p>Perfis demonstrativos. Nomes, inscrições na OAB, formação e fotografias serão inseridos com os dados reais dos profissionais.</p></div>
+          )}
+          <a class="link-arrow" href="/equipe"><span>Ver equipe completa</span><Icon name="arrow" /></a>
+        </div>
+      </div>
+      <div class="team-grid">
+        {team.map((l, i) => <TeamCard lawyer={l} delay={i * 80} detailed={false} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTEÚDOS -------------------------------------------------------- -->
+  <section class="section" aria-labelledby="conteudos-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div class="stack-sm">
+          <span class="eyebrow" data-reveal>Conteúdos</span>
+          <h2 class="h2 section-head__title" id="conteudos-title" data-reveal style="--reveal-delay:60ms">Conhecimento e informação jurídica.</h2>
+        </div>
+        <a class="link-arrow" href="/conteudos" data-reveal style="--reveal-delay:120ms; justify-self:end"><span>Todos os conteúdos</span><Icon name="arrow" /></a>
+      </div>
+      <div class="articles-grid">
+        {posts.map((p, i) => <ArticleCard post={p} delay={i * 80} />)}
+      </div>
+    </div>
+  </section>
+
+  <CtaSection />
+
+  <!-- LOCALIZAÇÃO ------------------------------------------------------ -->
+  <section class="section" aria-labelledby="local-title">
+    <div class="container contact-grid">
+      <div class="stack">
+        <span class="eyebrow" data-reveal>Localização</span>
+        <h2 class="h2" id="local-title" data-reveal style="--reveal-delay:60ms">Onde estamos.</h2>
+        <div data-reveal style="--reveal-delay:120ms"><ContactInfo /></div>
+      </div>
+      <div data-reveal="image"><MapEmbed /></div>
+    </div>
+    <div class="container mt-5">
+      <div class="notice" data-reveal><Icon name="alert" /><p>{legalDisclaimer}</p></div>
+    </div>
+  </section>
+</BaseLayout>
